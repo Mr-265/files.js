@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File Server</title>
+    <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+<h1>File Server</h1>
+
+<div class="controls">
+    <button onclick="copyAll()">Copy All URLs</button>
+</div>
+
+<div id="fileContainer"></div>
+
+<script>
+const files = JSON.parse('__FILE_DATA__');
+const container = document.getElementById('fileContainer');
+
+const grouped = {};
+
+files.forEach(file => {
+    if (!grouped[file.ext]) grouped[file.ext] = [];
+    grouped[file.ext].push(file);
+});
+
+Object.keys(grouped).sort().forEach(ext => {
+    const section = document.createElement('div');
+    section.className = 'section';
+
+    const title = document.createElement('h2');
+    title.textContent = ext.toUpperCase();
+    section.appendChild(title);
+
+    grouped[ext].forEach(file => {
+        const fileURL = `${window.location.origin}/files/${encodeURIComponent(file.name)}`;
+
+        const row = document.createElement('div');
+        row.className = 'file-row';
+
+        row.innerHTML = `
+            <span class="file-name">${file.name}</span>
+            <div class="actions">
+                <a href="${fileURL}" target="_blank">Stream</a>
+                <a href="${fileURL}" download>Download</a>
+                <button onclick="copyToClipboard('${fileURL}')">Copy URL</button>
+            </div>
+        `;
+
+        section.appendChild(row);
+    });
+
+    container.appendChild(section);
+});
+
+function copyToClipboard (text) {
+    if(navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+        return;
+    } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-99999px";
+        ta.style.top = "0";
+
+        document.body.appendChild(ta);
+
+        ta.focus();
+        ta.select();
+
+        return new Promise((resolve, reject) => {
+            document.execCommand('copy') ? resolve() : reject();
+            document.body.removeChild(ta);
+        })
+    }
+}
+
+function copyAll() {
+    const allURLs = files.map(file => 
+        `${window.location.origin}/files/${encodeURIComponent(file.name)}`
+    ).join('\n');
+
+    copyToClipboard(allURLs);
+}
+</script>
+
+</body>
+</html>
