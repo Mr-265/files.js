@@ -1,0 +1,303 @@
+:root {
+    --scale: 1;
+
+    --bg: #212224;
+    --panel: #1d2e28;
+    --card: #18392b;
+    --border: #14452f;
+    --accent: #0a5c36;
+    --accent-hover: #066839;
+    --text: #e6e6e6;
+    --muted: #a8b0aa;
+}
+
+/* ================= BASE ================= */
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: calc(30px * var(--scale));
+    font-size: calc(14px * var(--scale));
+}
+
+/* ================= HEADINGS ================= */
+
+h1 {
+    margin-bottom: calc(10px * var(--scale));
+    font-size: calc(28px * var(--scale));
+}
+
+h2 {
+    font-size: calc(20px * var(--scale));
+}
+
+/* ================= CONTROLS ================= */
+
+.controls {
+    margin-bottom: calc(20px * var(--scale));
+    display: flex;
+    gap: calc(10px * var(--scale));
+}
+
+#searchInput {
+    padding: calc(8px * var(--scale));
+    width: calc(250px * var(--scale));
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: calc(5px * var(--scale));
+    font-size: calc(14px * var(--scale));
+}
+
+#searchInput::placeholder {
+    color: var(--muted);
+}
+
+/* ================= BUTTONS ================= */
+
+button {
+    padding: calc(6px * var(--scale)) calc(12px * var(--scale));
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--accent);
+    color: white;
+    border-radius: calc(5px * var(--scale));
+    font-size: calc(14px * var(--scale));
+    transition: 0.2s;
+}
+
+button:hover {
+    background: var(--accent-hover);
+}
+
+/* ================= SECTIONS ================= */
+
+.section {
+    background: var(--panel);
+    padding: calc(15px * var(--scale));
+    margin-bottom: calc(20px * var(--scale));
+    border-radius: calc(8px * var(--scale));
+    border: 1px solid var(--border);
+}
+
+/* ================= FILE ROW ================= */
+
+.file-row {
+    display: flex;
+    justify-content: space-between;
+    padding: calc(10px * var(--scale)) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.file-row:last-child {
+    border-bottom: none;
+}
+
+.left {
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--scale));
+}
+
+.file-name {
+    font-weight: bold;
+    font-size: calc(15px * var(--scale));
+    color: var(--text);
+}
+
+/* PREVIEW BUTTON */
+
+.preview-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.preview-btn:hover {
+    background: var(--accent);
+}
+
+/* ================= LINKS ================= */
+
+.actions a {
+    margin-right: calc(10px * var(--scale));
+    text-decoration: none;
+    color: #7ddc9a;
+    font-size: calc(14px * var(--scale));
+}
+
+.actions a:hover {
+    color: #b7f5cc;
+    text-decoration: underline;
+}
+
+/* ================= MODAL ================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-content {
+    background: var(--panel);
+    width: 80%;
+    max-height: 85%;
+    border-radius: calc(10px * var(--scale));
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+}
+
+/* HEADER */
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(12px * var(--scale)) calc(15px * var(--scale));
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+}
+
+.modal-title {
+    font-weight: bold;
+    font-size: calc(16px * var(--scale));
+}
+
+/* CLOSE BUTTON */
+
+.close {
+    cursor: pointer;
+    font-size: calc(22px * var(--scale));
+    color: var(--text);
+    padding: calc(5px * var(--scale)) calc(10px * var(--scale));
+}
+
+.close:hover {
+    color: #ffffff;
+}
+
+/* BODY */
+
+#modalBody {
+    padding: calc(15px * var(--scale));
+    overflow: auto;
+    max-height: calc(85vh - 50px);
+    font-size: calc(14px * var(--scale));
+    line-height: 1.5;
+}
+
+/* MEDIA */
+
+#modalBody img,
+#modalBody video {
+    max-width: 100%;
+    border-radius: calc(6px * var(--scale));
+}
+
+#modalBody audio {
+    width: 100%;
+}
+
+/* TEXT PREVIEW */
+
+#modalBody pre {
+    background: #111814;
+    padding: calc(15px * var(--scale));
+    border-radius: calc(6px * var(--scale));
+    overflow: auto;
+    border: 1px solid var(--border);
+}
+
+/* ================= RESPONSIVE SCALE ================= */
+
+/* Desktop (default) */
+:root {
+    --scale: 1;
+}
+
+/* Tablet ONLY */
+@media (min-width: 601px) and (max-width: 1200px) {
+
+    .file-row {
+        flex-direction: row;          /* KEEP ROW */
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(10px * var(--scale));
+    }
+
+    .left {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: calc(10px * var(--scale));
+        min-width: 0; /* prevents overflow pushing actions */
+    }
+
+    .file-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .actions {
+        display: flex;
+        gap: calc(10px * var(--scale));
+        flex-shrink: 0; /* prevents wrapping */
+    }
+}
+
+/* Mobile ONLY */
+@media (max-width: 600px) {
+
+    .file-row {
+        display: flex;
+        flex-direction: column;
+        gap: calc(10px * var(--scale));
+    }
+
+    /* TOP ROW: preview + filename */
+    .left {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+
+    .preview-btn {
+        flex-shrink: 0;
+    }
+
+    .file-name {
+        text-align: right;
+        flex: 1;
+        margin-left: calc(10px * var(--scale));
+        word-break: break-word;
+    }
+
+    /* BOTTOM ROW: actions grid */
+    .actions {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        /* padding: 0 calc(2px * var(--scale));
+        gap: calc(6px * var(--scale)); */
+    }
+
+    .actions a,
+    .actions button {
+        flex: 1;
+        text-align: center;
+    }
+}

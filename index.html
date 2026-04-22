@@ -2,21 +2,38 @@
 <html>
 <head>
     <title>File Server</title>
-    <link rel="stylesheet" href="/index.css">
+    <link rel="stylesheet" href="/public/index.css">
+    <link href="/public/prism.css" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
 
 <h1>File Server</h1>
 
 <div class="controls">
+    <input id="searchInput" placeholder="Search files..." oninput="filterFiles()" />
     <button onclick="copyAll()">Copy All URLs</button>
 </div>
 
 <div id="fileContainer"></div>
 
+<!-- MODAL -->
+<div id="modal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content">
+        
+        <div class="modal-header">
+            <span class="modal-title" id="modalTitle"></span>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+
+        <div id="modalBody"></div>
+    </div>
+</div>
+
 <script>
 const files = JSON.parse('__FILE_DATA__');
 const container = document.getElementById('fileContainer');
+let allRows = [];
 
 const grouped = {};
 
@@ -39,8 +56,15 @@ Object.keys(grouped).sort().forEach(ext => {
         const row = document.createElement('div');
         row.className = 'file-row';
 
+        row.dataset.name = file.name.toLowerCase();
+        row.dataset.ext = ext;
+
         row.innerHTML = `
-            <span class="file-name">${file.name}</span>
+            <div class="left">
+                <button class="preview-btn" onclick="previewFile('${fileURL}', '${file.name}')">Preview</button>
+                <span class="file-name">${file.name}</span>
+            </div>
+
             <div class="actions">
                 <a href="${fileURL}" target="_blank">Stream</a>
                 <a href="${fileURL}" download>Download</a>
@@ -49,42 +73,154 @@ Object.keys(grouped).sort().forEach(ext => {
         `;
 
         section.appendChild(row);
+        allRows.push(row);
     });
 
     container.appendChild(section);
 });
 
-function copyToClipboard (text) {
+function filterFiles() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+
+    allRows.forEach(row => {
+        const name = row.dataset.name;
+        row.style.display = name.includes(q) ? 'flex' : 'none';
+    });
+}
+
+function copyToClipboard(text) {
     if(navigator.clipboard) {
-        navigator.clipboard.writeText(text);
-        return;
+        return navigator.clipboard.writeText(text);
     } else {
         const ta = document.createElement("textarea");
         ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.left = "-99999px";
-        ta.style.top = "0";
-
         document.body.appendChild(ta);
-
-        ta.focus();
         ta.select();
-
-        return new Promise((resolve, reject) => {
-            document.execCommand('copy') ? resolve() : reject();
-            document.body.removeChild(ta);
-        })
+        document.execCommand("copy");
+        document.body.removeChild(ta);
     }
 }
 
 function copyAll() {
-    const allURLs = files.map(file => 
+    const allURLs = files.map(file =>
         `${window.location.origin}/files/${encodeURIComponent(file.name)}`
     ).join('\n');
 
     copyToClipboard(allURLs);
 }
+
+function detectPrismLang(ext) {
+    switch (ext) {
+        case 'js': return 'javascript';
+        case 'ts': return 'typescript';
+        case 'jsx': return 'jsx';
+        case 'tsx': return 'tsx';
+        case 'css': return 'css';
+        case 'scss': return 'scss';
+        case 'html': return 'html';
+        case 'xml': return 'markup';
+        case 'json': return 'json';
+        case 'yaml':
+        case 'yml': return 'yaml';
+        case 'py': return 'python';
+        case 'sh':
+        case 'bash': return 'bash';
+        case 'md': return 'markdown';
+        case 'cpp':
+        case 'cc':
+        case 'cxx':
+        case 'hpp':
+        case 'h': return 'cpp';
+        case 'java': return 'java';
+        case 'php': return 'php';
+        case 'cs': return 'csharp';
+        case 'lua': return 'lua';
+        case 'sql': return 'sql';
+        case 'rb': return 'ruby';
+        case 'go': return 'go';
+        case 'rs': return 'rust';
+        case 'txt':
+        case 'lrc':
+        default: return 'clike';
+    }
+}
+/* ---------------- PREVIEW SYSTEM ---------------- */
+function previewFile(url, name) {
+    const modal = document.getElementById('modal');
+    const body = document.getElementById('modalBody');
+    const title = document.getElementById('modalTitle');
+
+    body.innerHTML = '';
+    title.textContent = name;
+    modal.style.display = 'flex';
+
+    const ext = name.split('.').pop().toLowerCase();
+
+    // IMAGE
+    if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) {
+        body.innerHTML = `<img src="${url}" />`;
+    }
+
+    // AUDIO
+    else if (['mp3','wav','ogg','m4a'].includes(ext)) {
+        body.innerHTML = `
+            <audio controls autoplay>
+                <source src="${url}">
+            </audio>
+        `;
+    }
+
+    // VIDEO
+    else if (['mp4','webm','ogg'].includes(ext)) {
+        body.innerHTML = `
+            <video controls autoplay>
+                <source src="${url}">
+            </video>
+        `;
+    }
+
+    // TEXT / CODE (Prism)
+    else {
+        fetch(url)
+            .then(res => res.text())
+            .then(text => {
+                const lang = detectPrismLang(ext);
+
+                body.innerHTML = `<pre class="language-${lang}"><code class="language-${lang}">${escapeHtml(text)}</code></pre>`;
+
+                // IMPORTANT: re-run prism after injection
+                if (window.Prism) {
+                    Prism.highlightAllUnder(body);
+                }
+            })
+            .catch(() => {
+                body.innerHTML = "Unable to preview file.";
+            });
+    }
+}
+
+function closeModal(e) {
+    if (e && e.target.id !== 'modal') return;
+
+    const modal = document.getElementById('modal');
+    const body = document.getElementById('modalBody');
+
+    modal.style.display = 'none';
+
+    // HARD STOP MEDIA
+    body.innerHTML = '';
+}
+
+function escapeHtml(str) {
+    return str
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+}
 </script>
+
+<!-- Prism.js is a syntax highlighing engine -->
+<script src="/public/prism.js"></script>
 
 </body>
 </html>

@@ -7,12 +7,16 @@ const app = express();
 const PORT = process.env.PORT || 1337;
 
 const FILES_DIR = path.join(__dirname, 'files');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 // Serve static files for streaming / downloading
 app.use('/files', express.static(FILES_DIR));
 
-// Serve CSS
-app.use('/index.css', express.static(path.join(__dirname, 'index.css')));
+// Serve public assets (CSS, JS, images, etc.)
+app.use('/public', express.static(PUBLIC_DIR));
+
+// Serve CSS (keep your existing setup for compatibility)
+// app.use('/index.css', express.static(path.join(__dirname, 'index.css')));
 
 // Root route
 app.get('/', (req, res) => {
