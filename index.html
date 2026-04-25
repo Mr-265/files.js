@@ -61,11 +61,12 @@ Object.keys(grouped).sort().forEach(ext => {
 
         row.innerHTML = `
             <div class="left">
-                <button class="preview-btn" onclick="previewFile('${fileURL}', '${file.name}')">Preview</button>
+                <button class="preview-btn" onclick="previewFile('${fileURL}', '${file.name}', ${file.size}, '${file.mtime}')">Preview</button>
                 <span class="file-name">${file.name}</span>
             </div>
 
             <div class="actions">
+                <span class="file-size">${formatSize(file.size)}</span>
                 <a href="${fileURL}" target="_blank">Stream</a>
                 <a href="${fileURL}" download>Download</a>
                 <button onclick="copyToClipboard('${fileURL}')">Copy URL</button>
@@ -109,6 +110,17 @@ function copyAll() {
     copyToClipboard(allURLs);
 }
 
+/* ---------------- PREVIEW SYSTEM ---------------- */
+// Supported types
+const IMAGE_TYPES = ['jpg','jpeg','png','gif','webp','bmp','svg'];
+const AUDIO_TYPES = ['mp3','wav','ogg','m4a'];
+const VIDEO_TYPES = ['mp4','webm','ogg'];
+
+const TEXT_TYPES = [
+    'js','ts','jsx','tsx','css','scss','html','xml','json',
+    'yaml','yml','py','sh','bash','md','cpp','cc','cxx','hpp','h',
+    'java','php','cs','lua','sql','rb','go','rs','txt','lrc'
+];
 function detectPrismLang(ext) {
     switch (ext) {
         case 'js': return 'javascript';
@@ -144,8 +156,39 @@ function detectPrismLang(ext) {
         default: return 'clike';
     }
 }
-/* ---------------- PREVIEW SYSTEM ---------------- */
-function previewFile(url, name) {
+
+function createPropertiesBar(name, size, mtime) {
+    const bar = document.createElement('div');
+    bar.className = 'properties-bar';
+
+    const ext = name.split('.').pop().toUpperCase();
+
+    bar.innerHTML = `
+        <div><strong>Name:</strong> ${name}</div>
+        <div><strong>Type:</strong> ${ext}</div>
+        <div><strong>Size:</strong> ${formatSize(size)}</div>
+        <div><strong>Modified:</strong> ${new Date(mtime).toLocaleString()}</div>
+    `;
+
+    return bar;
+}
+
+function showUnsupported(body, name, size, mtime, url) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'unsupported';
+
+    wrapper.innerHTML = `
+        <div class="unsupported-message">
+            File not supported for preview<br><br>
+            <a href="${url}" download>Download file</a>
+        </div>
+    `;
+
+    body.appendChild(wrapper);
+    body.appendChild(createPropertiesBar(name, size, mtime));
+}
+
+function previewFile(url, name, size, mtime) {
     const modal = document.getElementById('modal');
     const body = document.getElementById('modalBody');
     const title = document.getElementById('modalTitle');
@@ -157,45 +200,60 @@ function previewFile(url, name) {
     const ext = name.split('.').pop().toLowerCase();
 
     // IMAGE
-    if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) {
+    if (IMAGE_TYPES.includes(ext)) {
         body.innerHTML = `<img src="${url}" />`;
+        body.appendChild(createPropertiesBar(name, size, mtime));
     }
 
     // AUDIO
-    else if (['mp3','wav','ogg','m4a'].includes(ext)) {
+    else if (AUDIO_TYPES.includes(ext)) {
         body.innerHTML = `
             <audio controls autoplay>
                 <source src="${url}">
             </audio>
         `;
+        body.appendChild(createPropertiesBar(name, size, mtime));
     }
 
     // VIDEO
-    else if (['mp4','webm','ogg'].includes(ext)) {
+    else if (VIDEO_TYPES.includes(ext)) {
         body.innerHTML = `
             <video controls autoplay>
                 <source src="${url}">
             </video>
         `;
+        body.appendChild(createPropertiesBar(name, size, mtime));
     }
 
-    // TEXT / CODE (Prism)
-    else {
+    // TEXT / CODE
+    else if (TEXT_TYPES.includes(ext)) {
         fetch(url)
             .then(res => res.text())
             .then(text => {
                 const lang = detectPrismLang(ext);
 
-                body.innerHTML = `<pre class="language-${lang}"><code class="language-${lang}">${escapeHtml(text)}</code></pre>`;
+                body.innerHTML = `
+                    <pre class="language-${lang}">
+                        <code class="language-${lang}">
+                            ${escapeHtml(text)}
+                        </code>
+                    </pre>
+                `;
 
-                // IMPORTANT: re-run prism after injection
                 if (window.Prism) {
                     Prism.highlightAllUnder(body);
                 }
+
+                body.appendChild(createPropertiesBar(name, size, mtime));
             })
             .catch(() => {
-                body.innerHTML = "Unable to preview file.";
+                showUnsupported(body, name, size, mtime, url);
             });
+    }
+
+    // ❌ UNSUPPORTED
+    else {
+        showUnsupported(body, name, size, mtime, url);
     }
 }
 
@@ -216,6 +274,13 @@ function escapeHtml(str) {
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
         .replaceAll('>', '&gt;');
+}
+
+function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    return (bytes / 1024 / 1024 / 1024).toFixed(1) + ' GB';
 }
 </script>
 

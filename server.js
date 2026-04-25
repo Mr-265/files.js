@@ -24,10 +24,16 @@ app.get('/', (req, res) => {
         if (err) return res.status(500).send('Unable to scan directory');
 
         const fileData = files.map(file => {
+            const fullPath = path.join(FILES_DIR, file);
+            const stats = fs.statSync(fullPath);
+
             const ext = path.extname(file).toLowerCase() || 'no-extension';
+
             return {
                 name: file,
-                ext: ext.replace('.', '') || 'other'
+                ext: ext.replace('.', '') || 'other',
+                size: stats.size,
+                mtime: stats.mtime
             };
         });
 

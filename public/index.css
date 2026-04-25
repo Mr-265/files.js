@@ -110,6 +110,12 @@ button:hover {
     color: var(--text);
 }
 
+.file-size {
+    color: var(--muted);
+    font-size: calc(13px * var(--scale));
+    margin-right: calc(10px * var(--scale));
+}
+
 /* PREVIEW BUTTON */
 
 .preview-btn {
@@ -172,6 +178,37 @@ button:hover {
 .modal-title {
     font-weight: bold;
     font-size: calc(16px * var(--scale));
+}
+
+/* FILE PROPERTIES SECTION */
+
+.properties-bar {
+    margin-top: calc(15px * var(--scale));
+    padding: calc(10px * var(--scale));
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: calc(10px * var(--scale));
+    font-size: calc(13px * var(--scale));
+    color: var(--muted);
+    background: rgba(0,0,0,0.15);
+    border-radius: calc(6px * var(--scale));
+}
+
+.unsupported {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+.unsupported-message {
+    padding: calc(15px * var(--scale));
+    border: 1px solid var(--border);
+    border-radius: calc(6px * var(--scale));
+    background: rgba(0,0,0,0.2);
+    color: var(--muted);
+    font-size: calc(15px * var(--scale));
 }
 
 /* CLOSE BUTTON */
